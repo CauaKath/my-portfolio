@@ -8,19 +8,12 @@ function mountChip(tag: { name: string; color: string; description: string | nul
 }
 
 describe('TagChip', () => {
-  it('shows the name tinted with the tag color', () => {
+  it('shows the name in the tag color on a light variant of it', () => {
     const chip = mountChip({ name: 'Go', color: '#0369A1', description: null })
 
     expect(chip.text()).toBe('Go')
-    expect(chip.attributes('style')).toContain('background-color: rgb(3, 105, 161)')
-  })
-
-  it('picks a readable text color', () => {
-    const dark = mountChip({ name: 'a', color: '#000000', description: null })
-    const light = mountChip({ name: 'a', color: '#FDE047', description: null })
-
-    expect(dark.attributes('style')).toContain('color: rgb(255, 255, 255)')
-    expect(light.attributes('style')).toContain('color: rgb(15, 23, 42)')
+    expect(chip.attributes('style')).toContain('color: rgb(3, 105, 161)')
+    expect(chip.attributes('style')).toContain('background-color: rgb(217, 233, 241)')
   })
 
   it('exposes the description as a tooltip', () => {

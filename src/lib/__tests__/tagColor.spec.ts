@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isHexColor, readableTextColor } from '../tagColor'
+import { isHexColor, tagBackgroundColor, tagTextColor } from '../tagColor'
 import { TAG_COLORS } from '../tag'
 
 describe('isHexColor', () => {
@@ -17,24 +17,33 @@ describe('isHexColor', () => {
   })
 })
 
-describe('readableTextColor', () => {
-  it('uses white text on dark backgrounds', () => {
-    expect(readableTextColor('#000000')).toBe('#FFFFFF')
-    expect(readableTextColor('#0369A1')).toBe('#FFFFFF')
+describe('tagTextColor', () => {
+  it('is the tag color itself', () => {
+    expect(tagTextColor('#0369A1')).toBe('#0369A1')
   })
 
-  it('uses dark text on light backgrounds', () => {
-    expect(readableTextColor('#FFFFFF')).toBe('#0F172A')
-    expect(readableTextColor('#FDE047')).toBe('#0F172A')
+  it('falls back to slate for an invalid color', () => {
+    expect(tagTextColor('nope')).toBe('#475569')
+  })
+})
+
+describe('tagBackgroundColor', () => {
+  it('is a light variant of the tag color', () => {
+    expect(tagBackgroundColor('#000000')).toBe('#D9D9D9')
+    expect(tagBackgroundColor('#FFFFFF')).toBe('#FFFFFF')
+    expect(tagBackgroundColor('#0369A1')).toBe('#D9E9F1')
   })
 
-  it('uses white text on every palette color except light gray', () => {
+  it('is lighter than the color for every palette color', () => {
     for (const { name, hex } of TAG_COLORS) {
-      expect(readableTextColor(hex), name).toBe(name === 'Light gray' ? '#0F172A' : '#FFFFFF')
+      const bg = tagBackgroundColor(hex)
+
+      expect(bg, name).toMatch(/^#[0-9A-F]{6}$/)
+      expect(parseInt(bg.slice(1), 16), name).toBeGreaterThanOrEqual(parseInt(hex.slice(1), 16))
     }
   })
 
-  it('falls back to dark text for an invalid color', () => {
-    expect(readableTextColor('nope')).toBe('#0F172A')
+  it('falls back to a light slate for an invalid color', () => {
+    expect(tagBackgroundColor('nope')).toBe('#F1F5F9')
   })
 })

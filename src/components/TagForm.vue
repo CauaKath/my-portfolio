@@ -1,5 +1,5 @@
 <template>
-  <form class="tag-form" @submit.prevent="submit">
+  <form :id="formId || undefined" class="tag-form" @submit.prevent="submit">
     <input class="tag-name" v-model="name" type="text" :placeholder="t('tagForm.name')" maxlength="40" autocapitalize="none" spellcheck="false" />
     <input class="tag-description" v-model="description" type="text" :placeholder="t('tagForm.description')" />
 
@@ -21,13 +21,14 @@
 
     <p v-if="shownError" class="tag-form-error">{{ shownError }}</p>
 
-    <div class="form-footer">
+    <div class="preview" :aria-label="t('tagForm.previewLabel')">
+      <span class="preview-label">{{ t('tagForm.previewLabel') }}</span>
       <TagChip :tag="{ name: name || t('tagForm.preview'), color, description: null }" />
+    </div>
 
-      <div class="buttons">
-        <AppButton class="tag-cancel" variant="outlined" :icon="xIcon" :label="t('common.cancel')" :disabled="busy" @click="emit('cancel')" />
-        <AppButton class="tag-submit" variant="filled" type="submit" :icon="checkIcon" :label="submitLabel || t('common.save')" :disabled="busy" />
-      </div>
+    <div v-if="showActions" class="buttons">
+      <AppButton class="tag-cancel" variant="outlined" :icon="xIcon" :label="t('common.cancel')" :disabled="busy" @click="emit('cancel')" />
+      <AppButton class="tag-submit" variant="filled" type="submit" :icon="checkIcon" :label="submitLabel || t('common.save')" :disabled="busy" />
     </div>
   </form>
 </template>
@@ -44,8 +45,8 @@ import xIcon from '@/assets/icons/x.svg'
 import type { ITagInput } from '@/interfaces/tag'
 
 const props = withDefaults(
-  defineProps<{ initial?: ITagInput; submitLabel?: string; busy?: boolean; serverError?: string }>(),
-  { submitLabel: '', busy: false, serverError: '' },
+  defineProps<{ initial?: ITagInput; submitLabel?: string; busy?: boolean; serverError?: string; formId?: string; showActions?: boolean }>(),
+  { submitLabel: '', busy: false, serverError: '', formId: '', showActions: true },
 )
 
 const emit = defineEmits<{ submit: [value: ITagInput]; cancel: [] }>()
@@ -90,7 +91,7 @@ function submit() {
   @apply w-full flex flex-col gap-3;
 
   input[type='text'] {
-    @apply w-full border border-slate-300 rounded-md px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-500;
+    @apply w-full border border-slate-300 rounded-[5px] px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-500;
   }
 
   .tag-name {
@@ -98,11 +99,12 @@ function submit() {
   }
 
   .swatches {
-    // Two rows of seven (244px wide, so it fits any screen).
-    @apply grid grid-cols-7 gap-2 w-fit;
+    // Two rows of seven. The columns are fixed-size and spread over the whole
+    // width, so extra space becomes gap between the colors.
+    @apply grid grid-cols-[repeat(7,1.75rem)] justify-between gap-y-3 w-full;
 
     .swatch {
-      @apply w-7 h-7 rounded-full border border-black/10 transition-transform hover:scale-110;
+      @apply w-7 h-7 rounded-[5px] border border-black/10 transition-transform hover:scale-110;
 
       &.selected {
         @apply ring-2 ring-offset-2 ring-slate-800;
@@ -110,16 +112,20 @@ function submit() {
     }
   }
 
+  .preview {
+    @apply flex flex-col items-center justify-center gap-2 min-h-[88px] rounded-[5px] border border-dashed border-slate-300 bg-slate-50;
+
+    .preview-label {
+      @apply font-mono text-[10px] uppercase tracking-wide text-slate-400;
+    }
+  }
+
   .tag-form-error {
     @apply text-sm text-red-600;
   }
 
-  .form-footer {
-    @apply flex items-center justify-between gap-3;
-
-    .buttons {
-      @apply flex gap-2;
-    }
+  .buttons {
+    @apply flex justify-end gap-2;
   }
 }
 </style>

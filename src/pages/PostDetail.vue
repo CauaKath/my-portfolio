@@ -1,5 +1,10 @@
 <template>
   <div class="detail">
+    <PageTopbar v-if="post && !loading && !error">
+      <AppButton v-if="auth.isAdmin" class="edit-link" variant="outlined" :icon="editIcon" :label="t('post.edit')" :to="`/blog/${post.slug}/edit`" />
+    </PageTopbar>
+
+    <div class="detail-body">
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
 
     <div v-else-if="error" class="error">{{ error }}</div>
@@ -13,12 +18,6 @@
       <PostCover :url="post.cover_url" />
 
       <div class="article-inner">
-      <div class="top-row">
-        <RouterLink class="back-link" to="/blog">{{ t('common.back') }}</RouterLink>
-
-        <AppButton v-if="auth.isAdmin" class="edit-link" variant="float" :icon="editIcon" :label="t('post.edit')" :to="`/blog/${post.slug}/edit`" />
-      </div>
-
       <header>
         <h1>{{ post.title }}</h1>
 
@@ -41,6 +40,7 @@
     </article>
 
     <PostToc v-if="post" :items="rendered.toc" />
+    </div>
   </div>
 </template>
 
@@ -52,6 +52,7 @@ import { RouterLink } from 'vue-router'
 import { getPostBySlug } from '@/services/posts'
 import TagChip from '@/components/TagChip.vue'
 import AppButton from '@/components/AppButton.vue'
+import PageTopbar from '@/components/PageTopbar.vue'
 import PostCover from '@/components/PostCover.vue'
 import PostToc from '@/components/PostToc.vue'
 import { renderMarkdownWithToc } from '@/lib/markdown'
@@ -101,7 +102,11 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .detail {
-  @apply bg-background min-h-[calc(100vh-100px-60px)] py-16 px-4 flex justify-center;
+  @apply bg-background min-h-[calc(100vh-100px-60px)];
+
+  .detail-body {
+    @apply py-8 px-4 flex justify-center;
+  }
 
   .loading, .error, .not-found {
     @apply text-base text-slate-500 text-center py-8;
@@ -116,14 +121,6 @@ onMounted(async () => {
 
     .article-inner {
       @apply p-8 flex flex-col gap-6;
-    }
-
-    .top-row {
-      @apply flex items-center justify-between;
-
-      .back-link {
-        @apply font-mono text-sm font-bold text-slate-800;
-      }
     }
 
     header {

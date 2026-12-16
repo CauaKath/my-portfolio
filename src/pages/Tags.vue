@@ -1,13 +1,19 @@
 <template>
   <div class="tags-page">
+    <PageTopbar />
+
+    <div class="tags-body">
     <div class="tags-card">
-      <RouterLink class="back-link" to="/blog">{{ t('common.back') }}</RouterLink>
+      <header class="page-header">
+        <div class="title-group">
+          <span class="title-icon" :style="iconStyle" aria-hidden="true"></span>
+          <h1>{{ t('tags.title') }}</h1>
+        </div>
 
-      <div class="page-header">
-        <h1>{{ t('tags.title') }}</h1>
-        <AppButton v-if="!creating" class="new-tag" :icon="plusIcon" @click="startCreating">{{ t('tags.new') }}</AppButton>
-      </div>
+        <AppButton v-if="!creating" class="new-tag" variant="filled" :icon="plusIcon" @click="startCreating">{{ t('tags.new') }}</AppButton>
+      </header>
 
+      <div class="page-content">
       <p v-if="error" class="page-error">{{ error }}</p>
 
       <div v-if="creating" class="create-box">
@@ -19,29 +25,36 @@
 
       <ul v-else class="tag-list">
         <li v-for="tag of tags" :key="tag.id" class="tag-row">
-          <TagForm
-            v-if="editingId === tag.id"
-            :submit-label="t('common.save')"
-            :initial="{ name: tag.name, description: tag.description, color: tag.color }"
-            :busy="busy"
-            :server-error="formError"
-            @submit="(input) => save(tag.id, input)"
-            @cancel="editingId = null"
-          />
+          <TagChip :tag="tag" />
+          <span class="description">{{ tag.description ?? '' }}</span>
+          <span class="count">{{ t('tags.count', tag.post_count) }}</span>
 
-          <template v-else>
-            <TagChip :tag="tag" />
-            <span class="description">{{ tag.description ?? '' }}</span>
-            <span class="count">{{ t('tags.count', tag.post_count) }}</span>
-
-            <div class="row-actions">
-              <AppButton class="edit-tag" variant="text" :icon="editIcon" :label="t('tags.editTag', { name: tag.name })" :disabled="busy" @click="startEditing(tag.id)" />
-              <AppButton class="delete-tag" variant="text" danger :icon="trashIcon" :label="t('tags.deleteTag', { name: tag.name })" :disabled="busy" @click="remove(tag)" />
-            </div>
-          </template>
+          <div class="row-actions">
+            <AppButton class="edit-tag" variant="text" :icon="editIcon" :label="t('tags.editTag', { name: tag.name })" :disabled="busy" @click="startEditing(tag)" />
+            <AppButton class="delete-tag" variant="text" danger :icon="trashIcon" :label="t('tags.deleteTag', { name: tag.name })" :disabled="busy" @click="remove(tag)" />
+          </div>
         </li>
       </ul>
+      </div>
     </div>
+    </div>
+
+    <TagEditModal v-model:open="editOpen" :title="t('tags.editTitle')" :busy="busy" @cancel="formError = ''">
+      <TagForm
+        v-if="editing"
+        form-id="tag-edit-form"
+        :show-actions="false"
+        :initial="{ name: editing.name, description: editing.description, color: editing.color }"
+        :busy="busy"
+        :server-error="formError"
+        @submit="(input) => save(editing!.id, input)"
+      />
+
+      <template #footer>
+        <AppButton class="tag-cancel" variant="outlined" :disabled="busy" @click="editOpen = false">{{ t('common.cancel') }}</AppButton>
+        <AppButton class="tag-submit" variant="filled" type="submit" form="tag-edit-form" :icon="checkIcon" :disabled="busy">{{ t('common.save') }}</AppButton>
+      </template>
+    </TagEditModal>
 
     <ConfirmModal
       v-model:open="deleteOpen"
@@ -63,13 +76,17 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
 
 import AppButton from '@/components/AppButton.vue'
+import PageTopbar from '@/components/PageTopbar.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import TagChip from '@/components/TagChip.vue'
+import TagEditModal from '@/components/TagEditModal.vue'
 import TagForm from '@/components/TagForm.vue'
+import { DEFAULT_TAG_COLOR } from '@/lib/tag'
+import { tagBackgroundColor, tagTextColor } from '@/lib/tagColor'
 import { listTagsWithCount, createTag, updateTag, deleteTag } from '@/services/tags'
+import checkIcon from '@/assets/icons/check.svg'
 import plusIcon from '@/assets/icons/plus.svg'
 import editIcon from '@/assets/icons/edit.svg'
 import trashIcon from '@/assets/icons/trash.svg'
@@ -77,13 +94,22 @@ import type { ITagInput, ITagWithCount } from '@/interfaces/tag'
 
 const { t } = useI18n()
 
+// Same color logic as the tag chips, on the default tag color.
+const iconStyle = {
+  '--icon-color': tagTextColor(DEFAULT_TAG_COLOR),
+  '--icon-bg': tagBackgroundColor(DEFAULT_TAG_COLOR),
+}
+
 const tags = ref<ITagWithCount[]>([])
 const loading = ref(true)
 const busy = ref(false)
 const error = ref('')
 const formError = ref('')
 const creating = ref(false)
-const editingId = ref<string | null>(null)
+// `editing` is kept after the modal closes so the form does not blank out
+// during the fade-out; `editOpen` is what actually shows it.
+const editing = ref<ITagWithCount | null>(null)
+const editOpen = ref(false)
 // `deleting` is kept after the modal closes so its text does not blank out
 // during the fade-out; `deleteOpen` is what actually shows it.
 const deleting = ref<ITagWithCount | null>(null)
@@ -105,14 +131,14 @@ onMounted(load)
 
 function startCreating() {
   formError.value = ''
-  editingId.value = null
   creating.value = true
 }
 
-function startEditing(id: string) {
+function startEditing(tag: ITagWithCount) {
   formError.value = ''
   creating.value = false
-  editingId.value = id
+  editing.value = tag
+  editOpen.value = true
 }
 
 // Runs a write, then refreshes the list (which also refreshes post counts).
@@ -138,7 +164,7 @@ function create(input: ITagInput) {
 }
 
 function save(id: string, input: ITagInput) {
-  return run(() => updateTag(id, input).then(() => undefined), () => { editingId.value = null })
+  return run(() => updateTag(id, input).then(() => undefined), () => { editOpen.value = false })
 }
 
 function usageText(tag: ITagWithCount) {
@@ -178,21 +204,50 @@ async function confirmDelete() {
 
 <style lang="scss" scoped>
 .tags-page {
-  @apply bg-background min-h-[calc(100vh-100px-60px)] py-16 px-4 flex justify-center;
+  @apply bg-background min-h-[calc(100vh-100px-60px)];
+
+  .tags-body {
+    @apply py-8 px-4 flex justify-center;
+  }
 
   .tags-card {
-    @apply w-full max-w-content h-fit bg-white rounded-lg shadow-lg p-8 flex flex-col gap-6;
-
-    .back-link {
-      @apply font-mono text-sm font-bold text-slate-800 w-fit;
-    }
+    @apply w-full max-w-content h-fit bg-white rounded-lg shadow-lg overflow-hidden flex flex-col;
 
     .page-header {
-      @apply flex items-center justify-between;
+      @apply flex items-center justify-between gap-4 px-8 py-5 bg-slate-100 border-b border-slate-200;
 
-      h1 {
-        @apply text-2xl font-bold text-slate-800;
+      .title-group {
+        @apply flex items-center gap-3;
+
+        // Square badge like the tag chips: the color is the icon, a soft
+        // tint of it is the background.
+        .title-icon {
+          @apply w-10 h-10 rounded-[6px] relative;
+          background-color: var(--icon-bg);
+
+          &::after {
+            content: '';
+            @apply absolute inset-0 m-auto w-5 h-5;
+            background-color: var(--icon-color);
+            mask: url('@/assets/icons/tag.svg') center / contain no-repeat;
+            -webkit-mask: url('@/assets/icons/tag.svg') center / contain no-repeat;
+          }
+        }
+
+        h1 {
+          @apply text-2xl font-bold text-slate-800;
+        }
       }
+
+      // Same look as the blog's "new post" button.
+      .new-tag {
+        --btn-color: theme('colors.primary.default');
+        @apply font-sans font-medium normal-case tracking-normal text-sm;
+      }
+    }
+
+    .page-content {
+      @apply p-8 flex flex-col gap-6;
     }
 
     .page-error {

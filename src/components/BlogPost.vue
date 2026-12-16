@@ -1,5 +1,5 @@
 <template>
-  <RouterLink class="post" :class="type" :to="`/blog/${post.slug}`">
+  <RouterLink class="post" :class="type" :to="link">
     <div v-if="post.cover_url" class="post-image" :class="type" :style="coverStyle"></div>
 
     <div class="post-content" :class="[type, { 'no-cover': !post.cover_url }]">
@@ -35,11 +35,15 @@ const props = withDefaults(
   defineProps<{
     post: IPost
     type?: 'default' | 'most-recent' | 'other-recent'
+    // The reader is allowed to edit: the card opens the editor, not the read view.
+    editable?: boolean
   }>(),
-  { type: 'default' },
+  { type: 'default', editable: false },
 )
 
 const { t, locale } = useI18n()
+
+const link = computed(() => (props.editable ? `/blog/${props.post.slug}/edit` : `/blog/${props.post.slug}`))
 
 const readTime = computed(() => readTimeMinutes(props.post.body))
 

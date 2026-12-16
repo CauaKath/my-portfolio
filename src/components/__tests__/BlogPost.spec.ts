@@ -21,14 +21,19 @@ const post: IPost = {
   updated_at: '2026-08-13T10:00:00Z',
 }
 
-function mountPost(overrides: Partial<IPost> = {}) {
+function mountPost(overrides: Partial<IPost> = {}, editable = false) {
   return mount(BlogPost, {
-    props: { post: { ...post, ...overrides } },
+    props: { post: { ...post, ...overrides }, editable },
     global: { stubs: { RouterLink: RouterLinkStub } },
   })
 }
 
 describe('BlogPost', () => {
+  it('links to the read view by default and to the editor when editable', () => {
+    expect(mountPost().findComponent(RouterLinkStub).props('to')).toBe('/blog/pilha-x-fila')
+    expect(mountPost({}, true).findComponent(RouterLinkStub).props('to')).toBe('/blog/pilha-x-fila/edit')
+  })
+
   it('renders title and description from the post', () => {
     const wrapper = mountPost()
 
