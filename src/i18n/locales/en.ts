@@ -24,6 +24,7 @@ export default {
     back: '← Blog',
     edit: 'Edit',
     cancel: 'Cancel',
+    close: 'Close',
     delete: 'Delete',
     save: 'Save',
     draft: 'DRAFT',
@@ -111,6 +112,7 @@ export default {
     count: '{n} post | {n} posts',
     editTag: 'Edit {name}',
     deleteTag: 'Delete {name}',
+    editTitle: 'Edit tag',
     deleteTitle: 'Delete tag',
     deletePrompt: 'Delete the tag {name}?',
     unused: 'No post uses it.',
@@ -125,6 +127,7 @@ export default {
     color: 'Color',
     nameRequired: 'A tag needs a name.',
     preview: 'preview',
+    previewLabel: 'Preview',
   },
   tagPicker: {
     remove: 'Remove {name}',

@@ -14,9 +14,9 @@
           <span>{{ t('blog.recent') }}</span>
 
           <div class="search-box">
-            <AppButton v-if="auth.isAdmin" class="tags-button" to="/tags">{{ t('blog.tags') }}</AppButton>
+            <AppButton v-if="auth.isAdmin" class="tags-button" variant="outlined" to="/tags">{{ t('blog.tags') }}</AppButton>
 
-            <AppButton v-if="auth.isAdmin" class="add-button" to="/blog/new" :icon="plusIcon">{{ t('blog.add') }}</AppButton>
+            <AppButton v-if="auth.isAdmin" class="add-button" variant="filled" to="/blog/new" :icon="plusIcon">{{ t('blog.add') }}</AppButton>
           </div>
         </div>
 
@@ -36,10 +36,10 @@
         </div>
 
         <div v-else class="posts">
-          <BlogPost v-if="featured" :post="featured" type="most-recent" />
+          <BlogPost v-if="featured" :post="featured" :editable="auth.isAdmin" type="most-recent" />
 
           <div v-if="secondary.length" class="second-and-third">
-            <BlogPost v-for="post of secondary" :key="post.id" :post="post" type="other-recent" />
+            <BlogPost v-for="post of secondary" :key="post.id" :post="post" :editable="auth.isAdmin" type="other-recent" />
           </div>
         </div>
       </div>
@@ -62,7 +62,7 @@
           </template>
 
           <template v-else>
-            <BlogPost v-for="post of filtered" :key="post.id" :post="post" />
+            <BlogPost v-for="post of filtered" :key="post.id" :post="post" :editable="auth.isAdmin" />
           </template>
         </div>
       </div>
@@ -202,8 +202,22 @@ onMounted(async () => {
           flex
           justify-end
           items-center
-          gap-6
+          gap-3
           w-[60%];
+
+        // The default button look (mono, uppercase) clashes with this page's
+        // sans headings, so the header buttons use the page's own type.
+        .app-button {
+          @apply font-sans font-medium normal-case tracking-normal text-sm;
+        }
+
+        .tags-button {
+          --btn-color: theme('colors.primary.default');
+        }
+
+        .add-button {
+          --btn-color: theme('colors.primary.default');
+        }
       }
     }
 
@@ -266,7 +280,7 @@ onMounted(async () => {
           text-sm
           bg-white
           text-gray_text
-          rounded-full;
+          rounded-[5px];
 
         >input {
           @apply

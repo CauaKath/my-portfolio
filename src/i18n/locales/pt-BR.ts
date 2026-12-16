@@ -26,6 +26,7 @@ const ptBR: typeof en = {
     back: '← Blog',
     edit: 'Editar',
     cancel: 'Cancelar',
+    close: 'Fechar',
     delete: 'Excluir',
     save: 'Salvar',
     draft: 'RASCUNHO',
@@ -113,6 +114,7 @@ const ptBR: typeof en = {
     count: '{n} post | {n} posts',
     editTag: 'Editar {name}',
     deleteTag: 'Excluir {name}',
+    editTitle: 'Editar tag',
     deleteTitle: 'Excluir tag',
     deletePrompt: 'Excluir a tag {name}?',
     unused: 'Nenhum post a usa.',
@@ -127,6 +129,7 @@ const ptBR: typeof en = {
     color: 'Cor',
     nameRequired: 'A tag precisa de um nome.',
     preview: 'prévia',
+    previewLabel: 'Prévia',
   },
   tagPicker: {
     remove: 'Remover {name}',

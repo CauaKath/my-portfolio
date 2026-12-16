@@ -3,18 +3,12 @@
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
 
     <template v-else>
-      <div class="topbar">
-        <div class="topbar-inner">
-          <RouterLink class="back-link" to="/blog">{{ t('common.back') }}</RouterLink>
-
-          <div class="actions">
-            <AppButton class="save-draft" variant="outlined" :icon="saveIcon" :label="t('editor.saveDraft')" :disabled="saving" @click="save('DRAFT')" />
-            <AppButton v-if="!isPublished" class="publish" variant="filled" :icon="sendIcon" :label="t('editor.publish')" :disabled="saving" @click="save('PUBLISHED')" />
-            <AppButton v-else class="unpublish" variant="filled" :icon="eyeOffIcon" :label="t('editor.unpublish')" :disabled="saving" @click="save('DRAFT')" />
-            <AppButton v-if="isEditing" class="delete" variant="outlined" danger :icon="trashIcon" :label="t('editor.deletePost')" :disabled="saving" @click="askRemove" />
-          </div>
-        </div>
-      </div>
+      <PageTopbar>
+        <AppButton class="save-draft" variant="outlined" :icon="saveIcon" :label="t('editor.saveDraft')" :disabled="saving" @click="save('DRAFT')" />
+        <AppButton v-if="!isPublished" class="publish" variant="filled" :icon="sendIcon" :label="t('editor.publish')" :disabled="saving" @click="save('PUBLISHED')" />
+        <AppButton v-else class="unpublish" variant="filled" :icon="eyeOffIcon" :label="t('editor.unpublish')" :disabled="saving" @click="save('DRAFT')" />
+        <AppButton v-if="isEditing" class="delete" variant="outlined" danger :icon="trashIcon" :label="t('editor.deletePost')" :disabled="saving" @click="askRemove" />
+      </PageTopbar>
 
       <div class="column">
         <PostCover :url="coverUrl">
@@ -87,6 +81,7 @@ import {
 } from '@/services/posts'
 import TagPicker from '@/components/TagPicker.vue'
 import AppButton from '@/components/AppButton.vue'
+import PageTopbar from '@/components/PageTopbar.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import PostCover from '@/components/PostCover.vue'
 import { renderMarkdown } from '@/lib/markdown'
@@ -236,22 +231,6 @@ async function remove() {
     @apply text-base text-slate-500 text-center py-8;
   }
 
-  .topbar {
-    @apply sticky top-[100px] z-10 bg-white border-b-[1px] border-light_border;
-
-    .topbar-inner {
-      @apply max-w-content-padded mx-auto px-4 py-3 flex items-center justify-between gap-4;
-    }
-
-    .back-link {
-      @apply font-mono text-sm font-bold text-slate-800;
-    }
-
-    .actions {
-      @apply flex gap-2;
-    }
-  }
-
   .column {
     @apply w-[calc(100%-2rem)] max-w-content mx-auto mt-8 mb-16 bg-white rounded-lg shadow-lg flex flex-col;
 
@@ -298,13 +277,6 @@ async function remove() {
     .preview {
       @apply min-h-[60vh];
     }
-  }
-}
-
-// The navbar is 60px tall on small screens, so the sticky bar sits lower.
-@media screen and (max-width: 780px) {
-  .editor .topbar {
-    @apply top-[60px];
   }
 }
 </style>

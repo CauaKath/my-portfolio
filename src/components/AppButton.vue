@@ -22,7 +22,7 @@ import { RouterLink } from 'vue-router'
 //   variant   soft (default): the button color as text on a faint tint of the
 //             same color, like shadcn's "secondary"
 //             filled: solid background in the button color, white text
-//             outlined: border and text in the button color, no fill
+//             outlined: white with a neutral border, text and icon in the button color
 //             text: only the text/icon, no background or border
 //             float: white, borderless, with a shadow so it looks raised above
 //             the content
@@ -70,7 +70,7 @@ const style = computed(() => {
 
 <style lang="scss" scoped>
 .app-button {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border font-mono font-bold uppercase tracking-wide
+  @apply inline-flex items-center justify-center gap-2 rounded-[5px] border font-mono font-bold uppercase tracking-wide
     whitespace-nowrap cursor-pointer select-none transition-colors
     disabled:opacity-60 disabled:cursor-not-allowed;
 
@@ -138,11 +138,14 @@ const style = computed(() => {
     }
   }
 
+  // White with a neutral border, like shadcn's "outline": the button color
+  // only tints the text and icon, so it sits quietly next to a filled button.
   &.outlined {
-    border-color: currentColor;
+    background-color: #ffffff;
+    border-color: theme('colors.light_border');
 
     &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--btn-color, theme('colors.action')) 10%, transparent);
+      background-color: color-mix(in srgb, var(--btn-color, theme('colors.action')) 8%, #ffffff);
     }
   }
 

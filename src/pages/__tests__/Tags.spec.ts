@@ -101,14 +101,23 @@ describe('Tags page', () => {
     expect(wrapper.find('.create-box .tag-form-error').text()).toBe('A tag with this name already exists.')
   })
 
-  it('edits a tag inline', async () => {
+  it('edits a tag in a modal', async () => {
     services.updateTag.mockResolvedValue({})
     const wrapper = mountTags()
     await flushPromises()
 
+    expect(q('.tag-modal-dialog')).toBeNull()
+
     await wrapper.findAll('.edit-tag')[0].trigger('click')
-    await wrapper.find('.tag-row .tag-name').setValue('Golang')
-    await wrapper.find('.tag-row form').trigger('submit')
+
+    expect(q('.tag-modal-dialog')).not.toBeNull()
+    expect(wrapper.find('.tag-row form').exists()).toBe(false)
+
+    const nameInput = q('.tag-modal-dialog .tag-name') as HTMLInputElement
+    nameInput.value = 'Golang'
+    nameInput.dispatchEvent(new Event('input'))
+    await flushPromises()
+    q('.tag-modal-dialog form')!.dispatchEvent(new Event('submit'))
     await flushPromises()
 
     expect(services.updateTag).toHaveBeenCalledWith('t1', {
